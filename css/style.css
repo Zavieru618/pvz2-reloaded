@@ -838,19 +838,41 @@ footer p {
     }
     .panel-musica {
         position: fixed;
-        left: 50%;
-        right: auto;
-        transform: translateX(-50%);
+        left: auto;
+        right: 12px;
+        transform: none;
         bottom: 12px;
         z-index: 40;
         margin: 0;
-        width: min(286px, calc(100vw - 24px));
+        width: min(296px, calc(100vw - 24px));
         padding: 10px 11px;
         gap: 8px;
     }
     .panel-musica.minimizado {
-        width: min(240px, calc(100vw - 24px));
-        padding: 8px 10px;
+        width: auto;
+        padding: 6px 8px;
+        border-radius: 999px;
+    }
+    .panel-musica.minimizado .musica-cabecera {
+        gap: 8px;
+    }
+    .panel-musica.minimizado .musica-info {
+        display: none;
+    }
+    .panel-musica.minimizado .disco {
+        width: 38px;
+        height: 38px;
+        cursor: pointer;
+    }
+    .panel-musica.minimizado .btn-musica {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+    }
+    .panel-musica.minimizado .btn-musica-sec {
+        width: 28px;
+        height: 28px;
+        font-size: 11px;
     }
     footer {
         margin-top: 10px;
@@ -867,7 +889,7 @@ footer p {
         font-size: 12px;
     }
 }
-@media (max-width: 768px), (prefers-reduced-motion: reduce) {
+@media (max-width: 768px) {
     #cursor-particles {
         display: none;
     }
