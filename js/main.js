@@ -73,6 +73,20 @@ function iniciarReproductor() {
 
     let ultimoVolumenActivo = volumenGuardado > 0 ? volumenGuardado : 0.3;
     let buscandoProgreso = false;
+    let usuarioCambioMin = false;
+
+    const setMinimizado = (minimizado) => {
+        panelMusica.classList.toggle('minimizado', minimizado);
+        if (btnMin) {
+            btnMin.setAttribute('aria-expanded', String(!minimizado));
+            btnMin.setAttribute('aria-label', minimizado ? 'Expandir reproductor' : 'Minimizar reproductor');
+            btnMin.title = minimizado ? 'Expandir reproductor' : 'Minimizar reproductor';
+        }
+        if (iconoMin) {
+            iconoMin.className = minimizado ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+        }
+        window.requestAnimationFrame(() => ajustarPanelMusicaConFooter());
+    };
 
     ajustarPanelMusicaConFooter = () => {
         if (!panelMusica || !footer) return;
@@ -88,9 +102,9 @@ function iniciarReproductor() {
         const solape = window.innerHeight - footerRect.top + 10;
         const extra = Math.max(0, solape);
         panelMusica.style.bottom = `${12 + extra}px`;
-        panelMusica.style.left = '50%';
-        panelMusica.style.right = 'auto';
-        panelMusica.style.transform = 'translateX(-50%)';
+        panelMusica.style.left = 'auto';
+        panelMusica.style.right = '12px';
+        panelMusica.style.transform = 'none';
     };
 
     const actualizarUIReproduccion = (reproduciendo, estadoTexto) => {
@@ -153,14 +167,17 @@ function iniciarReproductor() {
 
     if (btnMin) {
         btnMin.addEventListener('click', () => {
-            const minimizado = panelMusica.classList.toggle('minimizado');
-            btnMin.setAttribute('aria-expanded', String(!minimizado));
-            btnMin.setAttribute('aria-label', minimizado ? 'Expandir reproductor' : 'Minimizar reproductor');
-            btnMin.title = minimizado ? 'Expandir reproductor' : 'Minimizar reproductor';
-            if (iconoMin) {
-                iconoMin.className = minimizado ? 'fas fa-chevron-up' : 'fas fa-chevron-down';
+            usuarioCambioMin = true;
+            setMinimizado(!panelMusica.classList.contains('minimizado'));
+        });
+    }
+
+    if (discoMusica) {
+        discoMusica.addEventListener('click', () => {
+            if (panelMusica.classList.contains('minimizado')) {
+                usuarioCambioMin = true;
+                setMinimizado(false);
             }
-            window.requestAnimationFrame(() => ajustarPanelMusicaConFooter());
         });
     }
 
@@ -225,19 +242,23 @@ function iniciarReproductor() {
     actualizarUIVolumen();
     actualizarUIProgreso();
     actualizarUIReproduccion(!musica.paused);
+    setMinimizado(window.matchMedia('(max-width: 768px)').matches);
     ajustarPanelMusicaConFooter();
 
     window.addEventListener('scroll', ajustarPanelMusicaConFooter, { passive: true });
-    window.addEventListener('resize', ajustarPanelMusicaConFooter);
+    window.addEventListener('resize', () => {
+        if (!usuarioCambioMin) {
+            setMinimizado(window.matchMedia('(max-width: 768px)').matches);
+        }
+        ajustarPanelMusicaConFooter();
+    });
 }
 
 function iniciarParticulasCursor() {
     const canvas = document.getElementById('cursor-particles');
     if (!canvas) return;
 
-    const esEscritorioConRaton = () =>
-        window.innerWidth > 768 &&
-        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const esEscritorio = () => window.innerWidth > 768;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -245,14 +266,15 @@ function iniciarParticulasCursor() {
     const paleta = [
         'rgba(200, 150, 255,', // Lavanda brillante
         'rgba(123, 47, 247,',  // Morado principal
-        'rgba(95, 9, 232,',    // Violeta profundo
-        'rgba(218, 168, 42,'   // Dorado del tema
+        'rgba(160, 85, 255,',  // Violeta neón
+        'rgba(235, 185, 65,'   // Dorado del tema
     ];
 
     let ancho = 0;
     let alto = 0;
     let dpr = 1;
     let rafId = null;
+    let tick = 0;
 
     const cursor = { x: -100, y: -100, activo: false };
     const seguidor = { x: -100, y: -100, alpha: 0 };
@@ -268,7 +290,7 @@ function iniciarParticulasCursor() {
         canvas.height = Math.floor(alto * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        if (!esEscritorioConRaton()) {
+        if (!esEscritorio()) {
             particulas.length = 0;
             cursor.activo = false;
             seguidor.alpha = 0;
@@ -277,50 +299,31 @@ function iniciarParticulasCursor() {
     };
 
     const crearParticula = (x, y, vx, vy) => {
-        if (particulas.length >= 42) particulas.shift();
-        const esDorada = Math.random() < 0.2;
+        if (particulas.length >= 50) particulas.shift();
+        const esDorada = Math.random() < 0.28;
         const color = esDorada ? paleta[3] : paleta[Math.floor(Math.random() * 3)];
         particulas.push({
             x,
             y,
-            vx: vx * 0.14 + (Math.random() - 0.5) * 0.9,
-            vy: vy * 0.14 + (Math.random() - 0.5) * 0.9 - 0.15,
-            radio: Math.random() * 2.6 + 1.4,
+            vx: vx * 0.12 + (Math.random() - 0.5) * 1.1,
+            vy: vy * 0.12 + (Math.random() - 0.5) * 1.1 - 0.2,
+            radio: Math.random() * 2.8 + 2.2,
             vida: 1,
-            decaimiento: Math.random() * 0.025 + 0.024,
+            decaimiento: Math.random() * 0.018 + 0.018,
             color
         });
     };
 
     const animar = () => {
+        tick += 0.08;
         ctx.clearRect(0, 0, ancho, alto);
 
         if (cursor.activo) {
-            seguidor.x += (cursor.x - seguidor.x) * 0.22;
-            seguidor.y += (cursor.y - seguidor.y) * 0.22;
-            seguidor.alpha += (1 - seguidor.alpha) * 0.18;
+            seguidor.x += (cursor.x - seguidor.x) * 0.15;
+            seguidor.y += (cursor.y - seguidor.y) * 0.15;
+            seguidor.alpha += (1 - seguidor.alpha) * 0.2;
         } else {
             seguidor.alpha *= 0.88;
-        }
-
-        if (seguidor.alpha > 0.02) {
-            const halo = ctx.createRadialGradient(
-                seguidor.x, seguidor.y, 0,
-                seguidor.x, seguidor.y, 16
-            );
-            halo.addColorStop(0, `rgba(215, 175, 255, ${(0.65 * seguidor.alpha).toFixed(3)})`);
-            halo.addColorStop(0.45, `rgba(123, 47, 247, ${(0.32 * seguidor.alpha).toFixed(3)})`);
-            halo.addColorStop(1, 'rgba(123, 47, 247, 0)');
-
-            ctx.beginPath();
-            ctx.fillStyle = halo;
-            ctx.arc(seguidor.x, seguidor.y, 16, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.fillStyle = `rgba(255, 242, 200, ${(0.85 * seguidor.alpha).toFixed(3)})`;
-            ctx.arc(seguidor.x, seguidor.y, 2.4, 0, Math.PI * 2);
-            ctx.fill();
         }
 
         for (let i = particulas.length - 1; i >= 0; i--) {
@@ -336,15 +339,39 @@ function iniciarParticulasCursor() {
                 continue;
             }
 
-            const radioActual = p.radio * (0.4 + p.vida * 0.6);
+            const radioActual = p.radio * (0.35 + p.vida * 0.65);
             ctx.beginPath();
-            ctx.fillStyle = `${p.color} ${(p.vida * 0.78).toFixed(3)})`;
+            ctx.fillStyle = `${p.color} ${(p.vida * 0.85).toFixed(3)})`;
             ctx.arc(p.x, p.y, radioActual, 0, Math.PI * 2);
             ctx.fill();
         }
 
+        if (seguidor.alpha > 0.02) {
+            const pulso = 1 + Math.sin(tick) * 0.08;
+            const radioHalo = 26 * pulso;
+
+            const halo = ctx.createRadialGradient(
+                seguidor.x, seguidor.y, 0,
+                seguidor.x, seguidor.y, radioHalo
+            );
+            halo.addColorStop(0, `rgba(235, 200, 255, ${(0.85 * seguidor.alpha).toFixed(3)})`);
+            halo.addColorStop(0.35, `rgba(123, 47, 247, ${(0.55 * seguidor.alpha).toFixed(3)})`);
+            halo.addColorStop(0.7, `rgba(160, 120, 0, ${(0.22 * seguidor.alpha).toFixed(3)})`);
+            halo.addColorStop(1, 'rgba(123, 47, 247, 0)');
+
+            ctx.beginPath();
+            ctx.fillStyle = halo;
+            ctx.arc(seguidor.x, seguidor.y, radioHalo, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.fillStyle = `rgba(255, 244, 214, ${(0.95 * seguidor.alpha).toFixed(3)})`;
+            ctx.arc(seguidor.x, seguidor.y, 4.2, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
         const distanciaSeguidor = Math.hypot(cursor.x - seguidor.x, cursor.y - seguidor.y);
-        const sigueActivo = particulas.length > 0 || (cursor.activo && distanciaSeguidor > 0.4) || (!cursor.activo && seguidor.alpha > 0.02);
+        const sigueActivo = particulas.length > 0 || (cursor.activo && (distanciaSeguidor > 0.3 || seguidor.alpha < 0.98)) || (!cursor.activo && seguidor.alpha > 0.02);
 
         if (sigueActivo) {
             rafId = window.requestAnimationFrame(animar);
@@ -362,8 +389,8 @@ function iniciarParticulasCursor() {
     redimensionar();
     window.addEventListener('resize', redimensionar);
 
-    window.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'touch' || !esEscritorioConRaton()) return;
+    const manejarMovimiento = (e) => {
+        if (e.pointerType === 'touch' || !esEscritorio()) return;
 
         if (!cursor.activo) {
             seguidor.x = e.clientX;
@@ -379,14 +406,17 @@ function iniciarParticulasCursor() {
         cursor.activo = true;
 
         const distDesdeSpawn = Math.hypot(e.clientX - ultimoSpawnX, e.clientY - ultimoSpawnY);
-        if (distDesdeSpawn >= 6) {
-            crearParticula(e.clientX, e.clientY, dx, dy);
+        if (distDesdeSpawn >= 4) {
+            crearParticula(seguidor.x, seguidor.y, dx, dy);
             ultimoSpawnX = e.clientX;
             ultimoSpawnY = e.clientY;
         }
 
         asegurarAnimacion();
-    }, { passive: true });
+    };
+
+    window.addEventListener('pointermove', manejarMovimiento, { passive: true });
+    window.addEventListener('mousemove', manejarMovimiento, { passive: true });
 
     document.addEventListener('mouseleave', () => {
         cursor.activo = false;
