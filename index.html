@@ -3,30 +3,109 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="PvZ2 Reloaded - Bienvenido a Zomburbia. Un mod con dificultad diseñada para todo tipo de jugador.">
+    <meta name="description" content="PvZ2 Reloaded (Plants vs. Zombies 2 Reloaded) - Bienvenido a Zomburbia. Un mod fan-made para Android con dificultad diseñada para todo tipo de jugador, trailers, novedades y FAQ.">
+    <meta name="keywords" content="PvZ2 Reloaded, Plants vs Zombies 2 Reloaded, PvZ 2 Reloaded, Zomburbia, mod PvZ2, PvZ2 mod Android, JeancraftMC">
+    <meta name="author" content="JeancraftMC y equipo PvZ2 Reloaded">
+    <meta name="robots" content="index, follow">
     <meta name="theme-color" content="#7b2ff7">
+    <link rel="canonical" href="https://pvz2-reloaded.pages.dev/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="PvZ2 Reloaded">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:url" content="https://pvz2-reloaded.pages.dev/">
+    <meta property="og:title" content="PvZ2 Reloaded — Bienvenido a Zomburbia">
+    <meta property="og:description" content="Plants vs. Zombies 2 Reloaded es un mod con dificultad diseñada para todo tipo de jugador. Mira los trailers, novedades, FAQ y créditos.">
+    <meta property="og:image" content="https://pvz2-reloaded.pages.dev/img/logo1.webp">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PvZ2 Reloaded — Bienvenido a Zomburbia">
+    <meta name="twitter:description" content="Plants vs. Zombies 2 Reloaded es un mod con dificultad diseñada para todo tipo de jugador.">
+    <meta name="twitter:image" content="https://pvz2-reloaded.pages.dev/img/logo1.webp">
+
     <link rel="icon" href="icon.webp">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="css/style.css">
-    <title>PvZ2 Reloaded</title>
+    <title>PvZ2 Reloaded | Plants vs. Zombies 2 Reloaded</title>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "PvZ2 Reloaded",
+          "alternateName": ["Plants vs. Zombies 2 Reloaded", "PvZ 2 Reloaded"],
+          "url": "https://pvz2-reloaded.pages.dev/",
+          "inLanguage": "es"
+        },
+        {
+          "@type": "VideoGame",
+          "name": "PvZ2 Reloaded",
+          "alternateName": "Plants vs. Zombies 2 Reloaded",
+          "description": "Mod fan-made de Plants vs. Zombies 2 ambientado en Zomburbia con dificultad diseñada para todo tipo de jugador.",
+          "url": "https://pvz2-reloaded.pages.dev/",
+          "image": "https://pvz2-reloaded.pages.dev/img/logo1.webp",
+          "operatingSystem": "Android",
+          "applicationCategory": "Game",
+          "inLanguage": "es",
+          "author": {
+            "@type": "Person",
+            "name": "Jeancraft"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cómo instalo el mod PvZ2 Reloaded?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Ve al apartado de Descarga, baja el APK y el archivo OBB, instala el APK (o usa XAPK Installer si hay error) y pega el OBB en su carpeta correspondiente."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Dónde reporto bugs de PvZ2 Reloaded?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Próximamente a través del servidor oficial de Discord."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿PvZ2 Reloaded funciona en iOS?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No, el mod solo está disponible para Android."
+              }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
 
-    <audio id="musica" src="ost/PvZ2 RLD.mp3" loop preload="auto"></audio>
+    <audio id="musica" src="ost/PvZ2%20RLD.mp3" loop preload="metadata"></audio>
 
     <nav>
-        <img src="img/rdl.webp" alt="logo" class="logo">
-        <button class="hamburger" onclick="toggleMenu()">
+        <img src="img/rdl.webp" alt="Logo de PvZ2 Reloaded" class="logo">
+        <button class="hamburger" type="button" onclick="toggleMenu()" aria-label="Abrir o cerrar menú">
             <i class="fas fa-bars"></i>
         </button>
         <div class="links" id="menu-links">
-            <a href="#" class="active" onclick="mostrar('Inicio', this)">Inicio</a>
-            <a href="#" onclick="mostrar('Novedades', this)">Novedades</a>
-            <a href="#" onclick="mostrar('FAQ', this)">FAQ</a>
+            <a href="#Inicio" class="active" onclick="mostrar('Inicio', this); return false;">Inicio</a>
+            <a href="#Novedades" onclick="mostrar('Novedades', this); return false;">Novedades</a>
+            <a href="#FAQ" onclick="mostrar('FAQ', this); return false;">FAQ</a>
             <a href="html_alter/ban.html">Descarga</a>
-            <a href="#" onclick="mostrar('Creditos', this)">Créditos</a>
+            <a href="#Creditos" onclick="mostrar('Creditos', this); return false;">Créditos</a>
         </div>
     </nav>
+
+    <main class="contenido-principal">
 
 
     <div id="Inicio" class="seccion">
@@ -41,7 +120,7 @@
             </div>
         </div>
         <div class="tarjeta tarjeta-trailers">
-            <h1>Trailers</h1>
+            <h2 class="titulo-seccion">Trailers</h2>
             <div class="trailers-grid">
                 <a class="trailer-link" href="https://www.youtube.com/watch?v=CaL4-PAeiW0" target="_blank" rel="noopener noreferrer">
                     <img src="https://img.youtube.com/vi/CaL4-PAeiW0/maxresdefault.jpg" alt="Trailer PvZ2 Reloaded 1" loading="lazy">
@@ -64,7 +143,7 @@
             <div class="quetzal-wrapper">
                 <img src="img/quetzalcoatlus.webp" alt="quetzalcoatlus">
             </div>
-            <h1>Novedades</h1>
+            <h2 class="titulo-seccion">Novedades</h2>
             <p>Gameplays mostrados por los devs.</p>
             <div class="trailers-grid">
                 <a class="trailer-link" href="https://www.youtube.com/watch?v=0NV0HJvgO-o" target="_blank" rel="noopener noreferrer">
@@ -81,7 +160,7 @@
                 <img src="img/quetzalcoatlus.webp" alt="quetzalcoatlus">
             </div>
 
-            <h1>Preguntas frecuentes</h1>
+            <h2 class="titulo-seccion">Preguntas frecuentes</h2>
             <details>
                 <summary>¿Cómo instalo el mod?</summary>
                 <p>
@@ -106,7 +185,7 @@
 
     <div id="Creditos" class="seccion" style="display: none">
         <div class="tarjeta">
-            <h1>Créditos</h1>
+            <h2 class="titulo-seccion">Créditos</h2>
             <p>El equipo detrás de PvZ2 Reloaded:</p>
 
             <h2 class="rol-titulo">Creador y director principal</h2>
@@ -350,22 +429,50 @@
             </div>
         </div>
     </div>
+    </main>
 
-    <div class="nube nube-1"></div>
-    <div class="nube nube-2"></div>
-    <div class="nube nube-3"></div>
+    <div class="nube nube-1" aria-hidden="true"></div>
+    <div class="nube nube-2" aria-hidden="true"></div>
+    <div class="nube nube-3" aria-hidden="true"></div>
 
-    <div class="panel-musica" id="panel-musica">
-        <div class="disco" id="disco-musica" aria-hidden="true"></div>
-        <div class="musica-info">
-            <h3>sayo-nara</h3>
-            <p class="musica-autor">Por M_to</p>
-            <p class="estado-musica" id="estado-musica">Pausada</p>
+    <canvas id="cursor-particles" aria-hidden="true"></canvas>
+
+    <aside class="panel-musica" id="panel-musica" aria-label="Reproductor de música">
+        <div class="musica-cabecera">
+            <div class="disco" id="disco-musica" aria-hidden="true"></div>
+            <div class="musica-info">
+                <div class="musica-titulo-fila">
+                    <h3>sayo-nara</h3>
+                    <span class="eq-bars" id="eq-musica" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                </div>
+                <p class="musica-autor">Por M_to</p>
+                <p class="estado-musica" id="estado-musica">Pausada</p>
+            </div>
+            <div class="musica-acciones">
+                <button class="btn-musica-sec" id="btn-musica-min" type="button" aria-label="Minimizar reproductor" aria-expanded="true" title="Minimizar reproductor">
+                    <i class="fas fa-chevron-down" id="icono-musica-min"></i>
+                </button>
+                <button class="btn-musica" id="btn-musica" type="button" aria-label="Reproducir o pausar música" title="Reproducir / Pausar">
+                    <i class="fas fa-play" id="icono-musica"></i>
+                </button>
+            </div>
         </div>
-        <button class="btn-musica" id="btn-musica" type="button" aria-label="Reproducir o pausar música">
-            <i class="fas fa-play" id="icono-musica"></i>
-        </button>
-    </div>
+        <div class="musica-controles" id="musica-controles">
+            <div class="musica-progreso-fila">
+                <span class="musica-tiempo" id="tiempo-actual">0:00</span>
+                <input type="range" class="musica-rango" id="barra-progreso" min="0" max="100" value="0" step="0.1" aria-label="Progreso de la canción">
+                <span class="musica-tiempo" id="tiempo-total">0:00</span>
+            </div>
+            <div class="musica-volumen-fila">
+                <button class="btn-musica-mute" id="btn-mute" type="button" aria-label="Silenciar o activar sonido" title="Silenciar">
+                    <i class="fas fa-volume-low" id="icono-volumen"></i>
+                </button>
+                <input type="range" class="musica-rango musica-rango-vol" id="barra-volumen" min="0" max="1" value="0.3" step="0.02" aria-label="Volumen de la música">
+            </div>
+        </div>
+    </aside>
 
     <footer>
         <p>Mod no oficial. No afiliado a EA ni PopCap.</p>

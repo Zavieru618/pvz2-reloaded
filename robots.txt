@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /html_alter/
+
+Sitemap: https://pvz2-reloaded.pages.dev/sitemap.xml
