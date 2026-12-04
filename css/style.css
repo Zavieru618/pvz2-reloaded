@@ -92,6 +92,15 @@ details p {
     color: white;
     text-shadow: 2px 2px 0px black, -2px -2px 0px black, -2px 2px 0px black, 0 0 6px rgba(255, 255, 255, 0.5);
 }
+.tarjeta a:not(.trailer-link) {
+    color: #d7b4ff;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 0.2s ease;
+}
+.tarjeta a:not(.trailer-link):hover {
+    color: #ffd166;
+}
 .tarjeta {
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.15);
@@ -138,6 +147,22 @@ details p {
     z-index: 10;
     animation: quetzalCruzar 25s ease-in-out infinite;
 }
+.rafflessia-wrapper {
+    position: absolute;
+    top: -66px;
+    right: -58px;
+    width: 240px;
+    height: 205px;
+    z-index: 12;
+    pointer-events: auto;
+    touch-action: none;
+}
+#rafflessia-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(123, 47, 247, 0.35));
+}
 .quetzal-wrapper img {
     width: 100%;
     height: auto;
@@ -175,17 +200,21 @@ details p {
     flex-direction: column;
     position: relative;
     z-index: 2;
+    padding-bottom: 56px;
 }
 .seccion {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 40px;
-    min-height: calc(100vh - 88px);
+    padding: 32px 40px;
     overflow-x: hidden;
     max-width: 100vw;
     box-sizing: border-box;
     flex: 1;
+}
+#Novedades,
+#FAQ {
+    align-items: center;
 }
 #Inicio {
     flex-direction: column;
@@ -392,6 +421,42 @@ footer p {
     height: 100vh;
     pointer-events: none;
     z-index: 50;
+}
+#cursor-hammer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 52px;
+    height: auto;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0;
+    transform-origin: 75% 75%;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+    transition: opacity 0.12s ease;
+}
+body.martillo-activo,
+body.martillo-activo * {
+    cursor: none !important;
+}
+.pow-burst {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 96px;
+    height: auto;
+    pointer-events: none;
+    z-index: 65;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
+    animation: powImpact 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes powImpact {
+    0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-14deg); }
+    28%  { opacity: 1; transform: translate(-50%, -50%) scale(1.12) rotate(4deg); }
+    65%  { opacity: 1; transform: translate(-50%, -50%) scale(0.98) rotate(-2deg); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.28) rotate(6deg); }
 }
 .panel-musica {
     position: fixed;
@@ -726,23 +791,29 @@ footer p {
     }
     .quetzal-wrapper {
         position: absolute;
-        width: 170px;
-        top: -26px;
-        right: -70px;
+        width: 120px;
+        top: -22px;
+        right: -8px;
     }
     .quetzal-wrapper-faq {
         position: absolute;
-        width: 150px;
-        top: -26px;
-        left: -70px;
-        animation: quetzalCruzarMovil 25s ease-in-out infinite;
+        width: 115px;
+        top: -22px;
+        left: 4px;
+        animation: quetzalCruzarMovil 20s ease-in-out infinite;
+    }
+    .rafflessia-wrapper {
+        top: -18px;
+        right: -4px;
+        width: 132px;
+        height: 114px;
     }
     @keyframes quetzalCruzarMovil {
         0%   { transform: translateX(0px) translateY(0px) scaleX(-1); }
-        25%  { transform: translateX(175px) translateY(-20px) scaleX(-1); }
-        49%  { transform: translateX(350px) translateY(0px) scaleX(-1); }
-        50%  { transform: translateX(350px) translateY(0px) scaleX(1); }
-        75%  { transform: translateX(175px) translateY(-20px) scaleX(1); }
+        25%  { transform: translateX(95px) translateY(-14px) scaleX(-1); }
+        49%  { transform: translateX(190px) translateY(0px) scaleX(-1); }
+        50%  { transform: translateX(190px) translateY(0px) scaleX(1); }
+        75%  { transform: translateX(95px) translateY(-14px) scaleX(1); }
         99%  { transform: translateX(0px) translateY(0px) scaleX(1); }
         100% { transform: translateX(0px) translateY(0px) scaleX(-1); }
     }
@@ -756,18 +827,19 @@ footer p {
         transform: none;
         background: linear-gradient(
             165deg,
-            rgba(255, 255, 255, 0.04) 0%,
-            rgba(10, 8, 20, 0.72) 30%,
-            rgba(20, 8, 40, 0.68) 70%,
-            rgba(74, 0, 128, 0.22) 100%
+            rgba(18, 10, 36, 0.96) 0%,
+            rgba(10, 6, 22, 0.95) 55%,
+            rgba(38, 8, 72, 0.95) 100%
         );
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border-top: 1px solid rgba(123, 47, 247, 0.2);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(123, 47, 247, 0.3);
+        border-bottom: 1px solid rgba(123, 47, 247, 0.25);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
         flex-direction: column;
         align-items: center;
-        gap: 20px;
-        padding: 20px 0;
+        gap: 18px;
+        padding: 18px 0;
         z-index: 100;
         box-sizing: border-box;
     }
@@ -784,42 +856,42 @@ footer p {
     .img-mundo {
         position: static;
         transform: none;
-        width: min(78vw, 300px);
-        margin: 0 0 10px;
+        width: min(64vw, 235px);
+        margin: 0 0 6px;
         display: block;
         animation: flotarMundoMovil 3s ease-in-out infinite;
     }
     .tarjeta-contenido {
         flex-direction: column;
         align-items: center;
+        gap: 14px;
     }
     .texto {
         margin-left: 0;
         text-align: center;
     }
+    .contenido-principal {
+        padding-bottom: 0;
+    }
     .seccion {
-        padding: 34px 16px;
+        padding: 16px 14px 20px;
     }
     #Novedades,
     #FAQ,
     #Creditos {
-        padding-bottom: 14px;
-    }
-    #Novedades,
-    #FAQ {
-        min-height: calc(100vh - 140px);
+        padding-bottom: 16px;
     }
     .tarjeta {
-        padding: 20px;
+        padding: 20px 18px;
         width: 95%;
-        margin-top: 50px;
+        margin: 12px auto 14px;
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
     }
     #Novedades .tarjeta,
     #FAQ .tarjeta,
     #Creditos .tarjeta {
-        margin-top: 14px;
+        margin-top: 12px;
     }
     .rol-titulo {
         font-size: 21px;
@@ -890,7 +962,11 @@ footer p {
     }
 }
 @media (max-width: 768px) {
-    #cursor-particles {
+    #cursor-particles,
+    #cursor-hammer {
         display: none;
+    }
+    .pow-burst {
+        width: 78px;
     }
 }
