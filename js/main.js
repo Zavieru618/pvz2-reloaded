@@ -23,7 +23,9 @@ function mostrar(id, elemento) {
     }
 
     history.replaceState(null, '', `#${id}`);
+    window.scrollTo({ top: 0, behavior: 'auto' });
     window.requestAnimationFrame(() => ajustarPanelMusicaConFooter());
+    window.dispatchEvent(new CustomEvent('seccion-cambiada', { detail: id }));
     return false;
 }
 
@@ -438,4 +440,348 @@ window.addEventListener('DOMContentLoaded', () => {
 
     iniciarReproductor();
     iniciarParticulasCursor();
+
+    document.addEventListener('click', (e) => {
+        const menuLinks = document.getElementById('menu-links');
+        const nav = document.querySelector('nav');
+        if (menuLinks?.classList.contains('abierto') && nav && !nav.contains(e.target)) {
+            menuLinks.classList.remove('abierto');
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            document.getElementById('menu-links')?.classList.remove('abierto');
+        }
+    });
+
+    iniciarMartilloYBotones();
+    iniciarRafflessiaParticulas();
 });
+
+function iniciarMartilloYBotones() {
+    const martillo = document.getElementById('cursor-hammer');
+    const esEscritorio = () => window.innerWidth > 768;
+
+    let posX = -200;
+    let posY = -200;
+    let visible = false;
+    let golpeando = false;
+    let timerGolpe = null;
+
+    const renderizarMartillo = () => {
+        if (!martillo) return;
+        if (!esEscritorio() || !visible) {
+            martillo.style.opacity = '0';
+            document.body.classList.remove('martillo-activo');
+            return;
+        }
+        document.body.classList.add('martillo-activo');
+        martillo.style.opacity = '1';
+        const angulo = golpeando ? -38 : 0;
+        const escala = golpeando ? 0.92 : 1;
+        martillo.style.transform = `translate3d(${posX}px, ${posY}px, 0) translate(-28%, -62%) rotate(${angulo}deg) scale(${escala})`;
+    };
+
+    const golpearMartillo = () => {
+        if (!martillo || !esEscritorio() || !visible) return;
+        golpeando = true;
+        renderizarMartillo();
+        window.clearTimeout(timerGolpe);
+        timerGolpe = window.setTimeout(() => {
+            golpeando = false;
+            renderizarMartillo();
+        }, 160);
+    };
+
+    const mostrarPow = (x, y) => {
+        const pow = document.createElement('img');
+        pow.src = 'img/PowEsp.webp';
+        pow.alt = '';
+        pow.className = 'pow-burst';
+        pow.setAttribute('aria-hidden', 'true');
+        pow.style.left = `${x}px`;
+        pow.style.top = `${y}px`;
+        document.body.appendChild(pow);
+
+        const limpiar = () => pow.remove();
+        pow.addEventListener('animationend', limpiar, { once: true });
+        window.setTimeout(limpiar, 550);
+    };
+
+    if (martillo) {
+        const mover = (e) => {
+            if (e.pointerType === 'touch' || !esEscritorio()) {
+                visible = false;
+                renderizarMartillo();
+                return;
+            }
+            posX = e.clientX;
+            posY = e.clientY;
+            visible = true;
+            renderizarMartillo();
+        };
+
+        window.addEventListener('pointermove', mover, { passive: true });
+        window.addEventListener('mousemove', mover, { passive: true });
+
+        window.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'touch' || !esEscritorio()) return;
+            posX = e.clientX;
+            posY = e.clientY;
+            visible = true;
+            golpearMartillo();
+        }, { passive: true });
+
+        document.addEventListener('mouseleave', () => {
+            visible = false;
+            renderizarMartillo();
+        });
+
+        window.addEventListener('blur', () => {
+            visible = false;
+            renderizarMartillo();
+        });
+
+        window.addEventListener('resize', renderizarMartillo);
+    }
+
+    const selectorBotones = 'button, nav a, .trailer-link, summary, .credito-links a, footer a, .tarjeta a';
+    document.addEventListener('click', (e) => {
+        const boton = e.target.closest(selectorBotones);
+        if (!boton) return;
+
+        let x = e.clientX;
+        let y = e.clientY;
+        if (!x && !y) {
+            const rect = boton.getBoundingClientRect();
+            x = rect.left + rect.width / 2;
+            y = rect.top + rect.height / 2;
+        }
+        mostrarPow(x, y);
+        if (esEscritorio() && visible) {
+            golpearMartillo();
+        }
+    });
+}
+
+function iniciarRafflessiaParticulas() {
+    const canvas = document.getElementById('rafflessia-canvas');
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const img = new Image();
+    img.src = 'img/Rafflessia.webp';
+
+    let ancho = 0;
+    let alto = 0;
+    let dpr = 1;
+    let particulas = [];
+    let rafId = null;
+
+    const puntero = { x: -999, y: -999, activo: false };
+
+    const muestrearImagen = () => {
+        if (!img.complete || img.naturalWidth === 0) return;
+
+        const rect = canvas.getBoundingClientRect();
+        ancho = rect.width || (window.innerWidth <= 768 ? 132 : 240);
+        alto = rect.height || (window.innerWidth <= 768 ? 114 : 205);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(ancho * dpr);
+        canvas.height = Math.floor(alto * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const margen = ancho * 0.16;
+        const areaW = ancho - margen * 2;
+        const areaH = alto - margen * 2;
+        const escala = Math.min(areaW / img.naturalWidth, areaH / img.naturalHeight);
+        const drawW = Math.max(1, Math.round(img.naturalWidth * escala));
+        const drawH = Math.max(1, Math.round(img.naturalHeight * escala));
+        const offsetX = Math.round((ancho - drawW) / 2);
+        const offsetY = Math.round((alto - drawH) / 2);
+
+        const off = document.createElement('canvas');
+        off.width = drawW;
+        off.height = drawH;
+        const offCtx = off.getContext('2d');
+        if (!offCtx) return;
+        offCtx.drawImage(img, 0, 0, drawW, drawH);
+
+        const data = offCtx.getImageData(0, 0, drawW, drawH).data;
+        const paso = window.innerWidth <= 768 ? 3 : 4;
+        const radioPunto = window.innerWidth <= 768 ? 1.5 : 2.0;
+
+        particulas = [];
+        for (let y = 0; y < drawH; y += paso) {
+            for (let x = 0; x < drawW; x += paso) {
+                const idx = (y * drawW + x) * 4;
+                const a = data[idx + 3];
+                if (a < 60) continue;
+
+                const r = data[idx];
+                const g = data[idx + 1];
+                const b = data[idx + 2];
+                const bx = offsetX + x;
+                const by = offsetY + y;
+
+                particulas.push({
+                    baseX: bx,
+                    baseY: by,
+                    x: bx,
+                    y: by,
+                    vx: 0,
+                    vy: 0,
+                    radio: radioPunto,
+                    color: `rgba(${r},${g},${b},${(a / 255).toFixed(2)})`
+                });
+            }
+        }
+
+        dibujarFrame();
+    };
+
+    const dibujarFrame = () => {
+        ctx.clearRect(0, 0, ancho, alto);
+        for (let i = 0; i < particulas.length; i++) {
+            const p = particulas[i];
+            ctx.beginPath();
+            ctx.fillStyle = p.color;
+            ctx.arc(p.x, p.y, p.radio, 0, Math.PI * 2);
+            ctx.fill();
+        }
+    };
+
+    const animar = () => {
+        const radioRepulsion = window.innerWidth <= 768 ? 38 : 52;
+        const fuerzaMax = window.innerWidth <= 768 ? 7.5 : 9.5;
+        let enMovimiento = puntero.activo;
+
+        for (let i = 0; i < particulas.length; i++) {
+            const p = particulas[i];
+
+            if (puntero.activo) {
+                const dx = p.x - puntero.x;
+                const dy = p.y - puntero.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist < radioRepulsion && dist > 0.01) {
+                    const fuerza = ((radioRepulsion - dist) / radioRepulsion) * fuerzaMax;
+                    p.vx += (dx / dist) * fuerza;
+                    p.vy += (dy / dist) * fuerza;
+                }
+            }
+
+            p.vx += (p.baseX - p.x) * 0.09;
+            p.vy += (p.baseY - p.y) * 0.09;
+            p.vx *= 0.82;
+            p.vy *= 0.82;
+
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (
+                !enMovimiento &&
+                (Math.abs(p.baseX - p.x) > 0.25 ||
+                    Math.abs(p.baseY - p.y) > 0.25 ||
+                    Math.abs(p.vx) > 0.05 ||
+                    Math.abs(p.vy) > 0.05)
+            ) {
+                enMovimiento = true;
+            }
+        }
+
+        dibujarFrame();
+
+        if (enMovimiento) {
+            rafId = window.requestAnimationFrame(animar);
+        } else {
+            for (let i = 0; i < particulas.length; i++) {
+                particulas[i].x = particulas[i].baseX;
+                particulas[i].y = particulas[i].baseY;
+                particulas[i].vx = 0;
+                particulas[i].vy = 0;
+            }
+            dibujarFrame();
+            rafId = null;
+        }
+    };
+
+    const asegurarAnimacion = () => {
+        if (!rafId && particulas.length > 0) {
+            rafId = window.requestAnimationFrame(animar);
+        }
+    };
+
+    const actualizarPunteroDesdeEvento = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        puntero.x = clientX - rect.left;
+        puntero.y = clientY - rect.top;
+        puntero.activo = true;
+        asegurarAnimacion();
+    };
+
+    const impulsarToque = (clientX, clientY) => {
+        const rect = canvas.getBoundingClientRect();
+        const tx = clientX - rect.left;
+        const ty = clientY - rect.top;
+        const radio = 46;
+        for (let i = 0; i < particulas.length; i++) {
+            const p = particulas[i];
+            const dx = p.x - tx;
+            const dy = p.y - ty;
+            const dist = Math.hypot(dx, dy);
+            if (dist < radio && dist > 0.01) {
+                const impulso = ((radio - dist) / radio) * 12;
+                p.vx += (dx / dist) * impulso;
+                p.vy += (dy / dist) * impulso;
+            }
+        }
+        asegurarAnimacion();
+    };
+
+    canvas.addEventListener('pointermove', (e) => {
+        actualizarPunteroDesdeEvento(e.clientX, e.clientY);
+    }, { passive: true });
+
+    canvas.addEventListener('pointerleave', () => {
+        puntero.activo = false;
+        asegurarAnimacion();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+        impulsarToque(e.clientX, e.clientY);
+        if (e.pointerType === 'touch') {
+            actualizarPunteroDesdeEvento(e.clientX, e.clientY);
+        }
+    }, { passive: true });
+
+    canvas.addEventListener('pointerup', () => {
+        puntero.activo = false;
+        asegurarAnimacion();
+    });
+
+    canvas.addEventListener('pointercancel', () => {
+        puntero.activo = false;
+        asegurarAnimacion();
+    });
+
+    img.addEventListener('load', muestrearImagen);
+    if (img.complete) muestrearImagen();
+
+    window.addEventListener('seccion-cambiada', (e) => {
+        if (e.detail === 'Creditos') {
+            window.requestAnimationFrame(muestrearImagen);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        const creditos = document.getElementById('Creditos');
+        if (creditos && creditos.style.display !== 'none') {
+            muestrearImagen();
+        }
+    });
+}
