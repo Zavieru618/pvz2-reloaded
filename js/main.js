@@ -456,7 +456,8 @@ window.addEventListener('DOMContentLoaded', () => {
     });
 
     iniciarMartilloYBotones();
-    iniciarRafflessiaParticulas();
+    iniciarImagenParticulas({ canvasId: 'rafflessia-canvas', src: 'img/Rafflessia.webp', espejo: true });
+    iniciarImagenParticulas({ canvasId: 'zombie-canvas', src: 'img/Abysmal_ASS.webp', espejo: true, paso: 3, desarmable: true });
 });
 
 function iniciarMartilloYBotones() {
@@ -546,10 +547,34 @@ function iniciarMartilloYBotones() {
         window.addEventListener('resize', renderizarMartillo);
     }
 
+    // Pow con cada tap en móvil (ignora scroll y toques largos)
+    let inicioToque = null;
+    let ultimoTap = 0;
+
+    window.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch' || !e.isPrimary) return;
+        inicioToque = { x: e.clientX, y: e.clientY, t: Date.now() };
+    }, { passive: true });
+
+    window.addEventListener('pointerup', (e) => {
+        if (e.pointerType !== 'touch' || !e.isPrimary || !inicioToque) return;
+        const distancia = Math.hypot(e.clientX - inicioToque.x, e.clientY - inicioToque.y);
+        const duracion = Date.now() - inicioToque.t;
+        inicioToque = null;
+        if (distancia > 10 || duracion > 500) return;
+        ultimoTap = Date.now();
+        mostrarPow(e.clientX, e.clientY);
+    }, { passive: true });
+
+    window.addEventListener('pointercancel', () => {
+        inicioToque = null;
+    }, { passive: true });
+
     const selectorBotones = 'button, nav a, .trailer-link, summary, .credito-links a, footer a, .tarjeta a';
     document.addEventListener('click', (e) => {
         const boton = e.target.closest(selectorBotones);
         if (!boton) return;
+        if (Date.now() - ultimoTap < 700) return; // el tap ya mostró su pow
 
         let x = e.clientX;
         let y = e.clientY;
@@ -565,15 +590,15 @@ function iniciarMartilloYBotones() {
     });
 }
 
-function iniciarRafflessiaParticulas() {
-    const canvas = document.getElementById('rafflessia-canvas');
+function iniciarImagenParticulas({ canvasId, src, espejo = false, paso: pasoEscritorio = 4, desarmable = false }) {
+    const canvas = document.getElementById(canvasId);
     if (!canvas) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
     const img = new Image();
-    img.src = 'img/Rafflessia.webp';
+    img.src = src;
 
     let ancho = 0;
     let alto = 0;
@@ -582,6 +607,16 @@ function iniciarRafflessiaParticulas() {
     let rafId = null;
 
     const puntero = { x: -999, y: -999, activo: false };
+
+    // Easter egg: ajustes
+    const GOLPES_PARA_DESARMAR = 5;
+    const MAX_ENTRE_GOLPES = 1500; // ms
+    const TIEMPO_EN_EL_SUELO = 2600; // ms
+    let golpes = 0;
+    let ultimoGolpe = 0;
+    let desarmado = false;
+    let sueloY = 0;
+    let limiteIzq = 3;
 
     const muestrearImagen = () => {
         if (!img.complete || img.naturalWidth === 0) return;
@@ -609,11 +644,15 @@ function iniciarRafflessiaParticulas() {
         off.height = drawH;
         const offCtx = off.getContext('2d');
         if (!offCtx) return;
+        if (espejo) {
+            offCtx.translate(drawW, 0);
+            offCtx.scale(-1, 1); // espejo horizontal
+        }
         offCtx.drawImage(img, 0, 0, drawW, drawH);
 
         const data = offCtx.getImageData(0, 0, drawW, drawH).data;
-        const paso = window.innerWidth <= 768 ? 3 : 4;
-        const radioPunto = window.innerWidth <= 768 ? 1.5 : 2.0;
+        const paso = window.innerWidth <= 768 ? Math.min(3, pasoEscritorio) : pasoEscritorio;
+        const radioPunto = paso / 2;
 
         particulas = [];
         for (let y = 0; y < drawH; y += paso) {
@@ -658,10 +697,31 @@ function iniciarRafflessiaParticulas() {
     const animar = () => {
         const radioRepulsion = window.innerWidth <= 768 ? 38 : 52;
         const fuerzaMax = window.innerWidth <= 768 ? 7.5 : 9.5;
-        let enMovimiento = puntero.activo;
+        let enMovimiento = puntero.activo || desarmado;
 
         for (let i = 0; i < particulas.length; i++) {
             const p = particulas[i];
+
+            if (desarmado) {
+                const suelo = sueloY - (i % 7) * 3; // alturas distintas para el montón
+                p.vy += 0.55;
+                p.vx *= 0.98;
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < limiteIzq) {
+                    p.x += (limiteIzq - p.x) * 0.15; // lo empuja dentro de la tarjeta
+                    p.vx = Math.abs(p.vx) * 0.4;
+                } else if (p.x > ancho - 3) {
+                    p.x = ancho - 3;
+                    p.vx *= -0.4;
+                }
+                if (p.y > suelo) {
+                    p.y = suelo;
+                    p.vy *= -0.25;
+                    p.vx *= 0.75;
+                }
+                continue;
+            }
 
             if (puntero.activo) {
                 const dx = p.x - puntero.x;
@@ -768,6 +828,48 @@ function iniciarRafflessiaParticulas() {
         puntero.activo = false;
         asegurarAnimacion();
     });
+
+    const desarmar = () => {
+        // El suelo es el borde inferior de la tarjeta, no el del canvas
+        if (canvas.parentElement) canvas.parentElement.style.animationPlayState = 'paused';
+        const rc = canvas.getBoundingClientRect();
+        const tarjeta = canvas.closest('.tarjeta');
+        const rt = tarjeta ? tarjeta.getBoundingClientRect() : rc;
+        sueloY = Math.min(alto, rt.bottom - rc.top) - 4;
+        limiteIzq = Math.max(3, rt.left - rc.left + 6);
+        desarmado = true;
+        for (let i = 0; i < particulas.length; i++) {
+            const p = particulas[i];
+            p.vx = (Math.random() - 0.5) * 7;
+            p.vy = -Math.random() * 5;
+        }
+        asegurarAnimacion();
+        window.setTimeout(() => {
+            desarmado = false; // el resorte los regresa a su lugar
+            if (canvas.parentElement) canvas.parentElement.style.animationPlayState = '';
+            asegurarAnimacion();
+        }, TIEMPO_EN_EL_SUELO);
+    };
+
+    if (desarmable) {
+        canvas.addEventListener('click', (e) => {
+            if (desarmado) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const leDio = particulas.some(p => Math.hypot(p.baseX - x, p.baseY - y) < 20);
+            if (!leDio) return;
+
+            const ahora = Date.now();
+            golpes = ahora - ultimoGolpe > MAX_ENTRE_GOLPES ? 1 : golpes + 1;
+            ultimoGolpe = ahora;
+
+            if (golpes >= GOLPES_PARA_DESARMAR) {
+                golpes = 0;
+                desarmar();
+            }
+        });
+    }
 
     img.addEventListener('load', muestrearImagen);
     if (img.complete) muestrearImagen();
