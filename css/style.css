@@ -9,13 +9,14 @@ html {
     overflow-x: hidden;
 }
 body {
-    background-color: #0a0a0f;
+    background-color: #080b16;
     background-image:
-    linear-gradient(rgba(123, 47, 247, 0.15) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(123, 47, 247, 0.15) 1px, transparent 1px),
-    radial-gradient(ellipse at 20% 30%, rgba(123, 47, 247, 0.3) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 70%, rgba(74, 0, 128, 0.4) 0%, transparent 50%);
-    background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+    radial-gradient(ellipse at 20% 30%, rgba(70, 90, 247, 0.26) 0%, rgba(70, 90, 247, 0.11) 35%, rgba(70, 90, 247, 0.03) 58%, transparent 75%),
+    radial-gradient(ellipse at 80% 70%, rgba(60, 20, 140, 0.36) 0%, rgba(60, 20, 140, 0.16) 35%, rgba(60, 20, 140, 0.04) 58%, transparent 75%),
+    linear-gradient(180deg, #0a0e1c 0%, #080b16 50%, #0a0b1a 100%);
+    background-size: 100% 100%;
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     min-height: 100vh;
     margin: 0;
     font-family: 'Mifuente', sans-serif;
@@ -149,13 +150,21 @@ details p {
 }
 .rafflessia-wrapper {
     position: absolute;
-    top: -66px;
-    right: -58px;
+    top: -70px;
+    right: -79px;
     width: 240px;
     height: 205px;
     z-index: 12;
     pointer-events: auto;
     touch-action: none;
+    animation:flotar 4s ease-in-out infinite;
+}
+@keyframes flotar {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -8px; }
+}
+@media (prefers-reduced-motion: reduce){
+    .rafflessia-wrapper{ animation: none;}
 }
 #rafflessia-canvas {
     width: 100%;
@@ -447,7 +456,7 @@ body.martillo-activo * {
     width: 96px;
     height: auto;
     pointer-events: none;
-    z-index: 65;
+    z-index: 1100;
     will-change: transform, opacity;
     filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.6));
     animation: powImpact 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -760,6 +769,61 @@ body.martillo-activo * {
     font-size: 16px;
 }
 
+/* ── Zombie de créditos ────────────────────────────────── */
+.zombie-wrapper {
+    position: absolute;
+    left: -63px;    /* más negativo = más a la izquierda */
+    bottom: -42px;  /* más negativo = más abajo */
+    width: 220px;
+    height: 290px;
+    z-index: 11;
+    touch-action: pan-y;
+    animation: flotar 4s ease-in-out infinite;
+}
+#zombie-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 6px 14px rgba(123, 47, 247, 0.35));
+}
+@media (max-width: 768px) {
+    .zombie-wrapper {
+        position: absolute;
+        left: -47px;
+        bottom: -25px;
+        width: 150px;
+        height: 175px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .zombie-wrapper { animation: none; }
+}
+
+/* ── Rombos del fondo ──────────────────────────────────── */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.32;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%239d5cff'/%3E%3Cstop offset='1' stop-color='%234a0080'/%3E%3C/linearGradient%3E%3Crect x='15' y='15' width='70' height='70' rx='14' transform='rotate(45 50 50)' fill='url(%23g)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%239d5cff'/%3E%3Cstop offset='1' stop-color='%234a0080'/%3E%3C/linearGradient%3E%3Crect x='15' y='15' width='70' height='70' rx='14' transform='rotate(45 50 50)' fill='url(%23g)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237b2ff7'/%3E%3Cstop offset='1' stop-color='%23a07800'/%3E%3C/linearGradient%3E%3Crect x='15' y='15' width='70' height='70' rx='14' transform='rotate(45 50 50)' fill='url(%23g)'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%237b2ff7'/%3E%3Cstop offset='1' stop-color='%23a07800'/%3E%3C/linearGradient%3E%3Crect x='15' y='15' width='70' height='70' rx='14' transform='rotate(45 50 50)' fill='url(%23g)'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 30vw 30vw, 90vw 90vw, 44vw 44vw, 36vw 36vw;
+    background-position:
+        left 31vw top -17vw,      /* arriba */
+        left 62vw top -23vw,      /* derecha */
+        left -26vw bottom -21vw,  /* abajo izquierda */
+        left 71vw bottom -19vw;   /* abajo derecha */
+}
+@media (max-width: 768px) {
+    body::before { opacity: 0.2; }
+}
+
 /* ── Media queries ─────────────────────────────────────── */
 @media (max-width: 768px) {
     .nube {
@@ -803,8 +867,8 @@ body.martillo-activo * {
         animation: quetzalCruzarMovil 20s ease-in-out infinite;
     }
     .rafflessia-wrapper {
-        top: -18px;
-        right: -4px;
+        top: -37px;
+        right: -42px;
         width: 132px;
         height: 114px;
     }
